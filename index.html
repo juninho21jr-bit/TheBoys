@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Supers Generator</title>
+
+<style>
+body {
+  background: url('https://mrwallpaper.com/images/hd/the-boys-best-seven-superheroes-deqixj9dt6seuk4s.jpg') no-repeat center center/cover;
+  font-family: Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+}
+
+.container { text-align:center; }
+
+.card {
+  width:320px;
+  padding:20px;
+  border-radius:15px;
+  background:rgba(0,0,0,0.9);
+  color:white;
+  position:relative;
+  box-shadow:0 0 20px black;
+}
+
+.card::before {
+  content:"";
+  position:absolute;
+  inset:-3px;
+  border-radius:15px;
+  z-index:-1;
+  opacity:0;
+}
+
+.comum::before {background:#666;}
+.raro::before {background:blue;}
+.epico::before {background:purple;}
+.lendario::before {
+  background:linear-gradient(45deg,gold,red,gold);
+  background-size:400%;
+  animation:glow 5s linear infinite;
+  opacity:1;
+}
+
+@keyframes glow {
+  0%{background-position:0%}
+  100%{background-position:400%}
+}
+
+button {
+  margin-top:10px;
+  padding:10px 20px;
+  background:#e50914;
+  border:none;
+  color:white;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.extremo {color:#ff4d4d;font-weight:bold;}
+
+.tag {
+  display:inline-block;
+  background:#333;
+  padding:3px 6px;
+  margin:2px;
+  border-radius:5px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="card" class="card">
+<h2 id="nome"></h2>
+
+<p><strong>Poder:</strong><br><span id="poder"></span></p>
+
+<div id="tags"></div>
+
+<p><strong>Raridade:</strong> <span id="raridade"></span></p>
+<p><strong>Perigo:</strong> <span id="perigo"></span></p>
+<p><strong>Popularidade:</strong> <span id="fama"></span></p>
+<p><strong>Personalidade:</strong> <span id="personalidade"></span></p>
+<p><strong>Filiação:</strong> <span id="filiacao"></span></p>
+
+</div>
+
+<button onclick="gerar()">Gerar</button>
+<button onclick="salvar()">Salvar</button>
+
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+
+// PODERES
+const poderes = [
+{nome:"Super força", tags:["Físico"]},
+{nome:"Invisibilidade", tags:["Stealth"]},
+{nome:"Fantasma, não pode tocar ninguém", tags:["Stealth"]},
+{nome:"Voar", tags:["Mobilidade"]},
+{nome:"Teletransporte", tags:["Mobilidade"]},
+{nome:"Ler mentes", tags:["Mental"]},
+
+// BIZARROS
+{nome:"Soltar teia fedida", tags:["Bizarro","Orgânico"]},
+{nome:"Cuspir bolas de pelo", tags:["Bizarro"]},
+{nome:"Chorar ácido", tags:["Ofensivo","Bizarro"]},
+{nome:"Peidos com propulsão", tags:["Bizarro","Mobilidade"]},
+{nome:"Vomitar gosma", tags:["Bizarro","Orgânico"]},
+{nome:"Tem apenas um chifre na testa que não faz nada", tags:["Bizarro"]},
+{nome:"Urina ácido involuntariamente", tags:["Bizarro","Ofensivo"]},
+{nome:"Transpira cola super grudenta", tags:["Bizarro","Orgânico"]},
+{nome:"Pele extremamente escorregadia o tempo todo", tags:["Bizarro","Defesa"]},
+{nome:"Sempre pega fogo quando fica nervoso", tags:["Bizarro","Ofensivo"]},
+{nome:"Grita tão alto que quebra objetos, mas fica surdo depois", tags:["Bizarro","Ofensivo"]},
+{nome:"Corpo feito de gelatina instável", tags:["Bizarro","Defesa"]},
+{nome:"Cresce dentes pelo corpo aleatoriamente", tags:["Bizarro"]},
+{nome:"Pode se dissolver em água, mas demora horas pra voltar", tags:["Bizarro","Defesa"]},
+{nome:"Sangue brilhante que atrai insetos", tags:["Bizarro"]},
+{nome:"Cheiro insuportável impossível de esconder", tags:["Bizarro"]},
+{nome:"Mãos extremamente pegajosas que não soltam nada", tags:["Bizarro"]},
+{nome:"Olhos que brilham tão forte que cegam você mesmo", tags:["Bizarro"]},
+{nome:"Corpo inflável que estoura com impacto forte", tags:["Bizarro"]},
+{nome:"Se multiplica mas os clones são inúteis", tags:["Bizarro"]},
+{nome:"Pode falar com objetos mas eles ignoram você", tags:["Bizarro"]},
+{nome:"Sempre flutua 10cm do chão sem controle", tags:["Bizarro","Mobilidade"]},
+{nome:"Chora constantemente sem motivo", tags:["Bizarro"]},
+{nome:"Pele troca de cor aleatoriamente", tags:["Bizarro"]},
+{nome:"Transforma comida em areia ao tocar", tags:["Bizarro"]},
+{nome:"Corpo produz eletricidade fraca constante", tags:["Bizarro"]},
+{nome:"Prevê 1 segundo no futuro mas sempre tarde demais", tags:["Bizarro","Mental"]},
+{nome:"Explode em confete ao morrer", tags:["Bizarro"]},
+{nome:"Sombras se movem sozinhas e atrapalham", tags:["Bizarro"]},
+{nome:"Tudo que toca fica levemente molhado", tags:["Bizarro"]},
+{nome:"Voz ecoa alto demais", tags:["Bizarro"]},
+{nome:"Cresce cabelo infinitamente", tags:["Bizarro"]},
+{nome:"Se estica mas sente dor extrema", tags:["Bizarro"]},
+{nome:"Sempre atrai azar", tags:["Bizarro","Mental"]},
+{nome:"Fica invisível só quando ninguém olha", tags:["Bizarro","Stealth"]},
+
+// NORMAIS
+{nome:"Criar clones", tags:["Estratégico"]},
+{nome:"Super velocidade", tags:["Mobilidade"]},
+{nome:"Ímã humano", tags:["Controle"]},
+{nome:"Portais dimensionais", tags:["Mobilidade","Raro"]},
+{nome:"Explodir espinhas", tags:["Bizarro","Ofensivo"]},
+{nome:"Controle de gás", tags:["Ofensivo"]},
+{nome:"Virar líquido", tags:["Defesa","Bizarro"]},
+{nome:"Criar mini explosões", tags:["Ofensivo"]},
+{nome:"Virar fumaça", tags:["Stealth"]}
+];
+
+// ESCOLHA COM PESO
+function escolherPoder() {
+  if (Math.random() < 0.6) {
+    const bizarros = poderes.filter(p => p.tags.includes("Bizarro"));
+    return bizarros[Math.floor(Math.random()*bizarros.length)];
+  }
+  return poderes[Math.floor(Math.random()*poderes.length)];
+}
+
+// NOMES
+const prefixos = ["Neo","Dark","Ultra","Mega","Hyper","Toxic","Shadow","Iron","Void","Blood","Night","Cyber","Omega","Alpha","Crimson","Black","Silver","Ghost","Phantom","Venom","Riot","Chaos","Inferno","Feral","Atomic","Glitch","Warp","Static","Grim","Nova","Apex","Viral","Mutant","Echo","Oblivion","Pulse","Ravage","Core","Zero"];
+
+const nucleos = ["Vortex","Specter","Nova","Pulse","Rift","Phantom","Blaze","Core","Echo","Flux","Rage","Void","Crash","Claw","Fury","Storm","Glitch","Venom","Freak","Entity","Beast","Shadow","Static","Inferno","Warp","Oblivion","Signal","Doom","Havoc","Surge","Ghost","Reaper","Chaos"];
+
+const sufixos = ["X","Prime","Lord","Freak","Beast","Unit","Mind","Breaker","Hunter","Spawn","Shift","Pulse","Rage","Form","Entity","Virus","Phantom","Reaper","Mutant","Thing","Machine","Flesh","Zone","Echo","Crash","Doom","Wave","Claw","Mass","Storm","Blast","Void","Signal","Curse","Aspect","State","Horror","Body"];
+
+const personalidades = ["Herói","Vilão","Anti-herói","Caótico"];
+
+function getFiliacao(raridade, personalidade, tags) {
+  if (raridade==="Lendário") return ["Os Sete","Divisão Ômega","Supremos","Círculo Prime"][Math.floor(Math.random()*4)];
+  if (personalidade==="Vilão") return ["Ordem Carmesim","Legião do Caos","Clã Abissal"][Math.floor(Math.random()*3)];
+  if (personalidade==="Herói") return ["Os Vigilantes","Força Justiça","Liga Neon"][Math.floor(Math.random()*3)];
+  if (personalidade==="Caótico") return ["Esquadrão Caos","Anarquia Suprema"][Math.floor(Math.random()*2)];
+  if (tags.includes("Bizarro")) return ["Projeto Carne","Unidade Aberração"][Math.floor(Math.random()*2)];
+  return ["Independente","Mercenário","Nômade"][Math.floor(Math.random()*3)];
+}
+
+function getPerigo(tags, raridade) {
+  if (raridade==="Lendário") return "EXTREMO";
+  if (tags.includes("Ofensivo")) return "Alto";
+  if (tags.includes("Bizarro")) return "Médio";
+  return "Baixo";
+}
+
+function getFama(raridade, personalidade, tags) {
+  let base = 200;
+  if (raridade==="Lendário") base = 10;
+  else if (raridade==="Épico") base = 50;
+  else if (raridade==="Raro") base = 100;
+  if (personalidade==="Vilão") base += 20;
+  if (tags.includes("Bizarro")) base += 30;
+  return "#"+Math.max(1, Math.floor(Math.random()*base));
+}
+
+function getRaridade(tags) {
+  let r = Math.random();
+  if (tags.includes("Raro")) r -= 0.2;
+  if (r < 0.5) return "Comum";
+  if (r < 0.75) return "Raro";
+  if (r < 0.93) return "Épico";
+  return "Lendário";
+}
+
+function gerarNome() {
+  return prefixos[Math.floor(Math.random()*prefixos.length)]+" "+
+         nucleos[Math.floor(Math.random()*nucleos.length)]+" "+
+         sufixos[Math.floor(Math.random()*sufixos.length)];
+}
+
+function gerar() {
+  const base = escolherPoder();
+  const raridade = getRaridade(base.tags);
+
+  let poder = base.nome;
+  let tags = [...base.tags];
+
+  if (raridade==="Lendário") {
+    const extra = escolherPoder();
+    poder += " + " + extra.nome;
+    tags = [...new Set([...tags, ...extra.tags])];
+  }
+
+  const nome = gerarNome();
+  const personalidade = personalidades[Math.floor(Math.random()*personalidades.length)];
+  const perigo = getPerigo(tags, raridade);
+  const fama = getFama(raridade, personalidade, tags);
+  const filiacao = getFiliacao(raridade, personalidade, tags);
+
+  document.getElementById("nome").innerText = nome;
+  document.getElementById("poder").innerText = poder;
+  document.getElementById("raridade").innerText = raridade;
+
+  const perigoEl = document.getElementById("perigo");
+  perigoEl.innerText = perigo;
+  perigoEl.className = (perigo==="EXTREMO") ? "extremo" : "";
+
+  document.getElementById("fama").innerText = fama;
+  document.getElementById("personalidade").innerText = personalidade;
+  document.getElementById("filiacao").innerText = filiacao;
+
+  const tagDiv = document.getElementById("tags");
+  tagDiv.innerHTML = "";
+  tags.forEach(t=>{
+    const el = document.createElement("span");
+    el.className="tag";
+    el.innerText = t;
+    tagDiv.appendChild(el);
+  });
+
+  document.getElementById("card").className = "card " + raridade.toLowerCase();
+}
+
+function salvar(){
+  html2canvas(document.getElementById("card")).then(c=>{
+    const link=document.createElement("a");
+    link.download="card.png";
+    link.href=c.toDataURL();
+    link.click();
+  });
+}
+
+gerar();
+
+</script>
+
+</body>
+</html>
